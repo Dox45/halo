@@ -129,7 +129,15 @@ def _tokenize_splits(
     for split, split_data in splits.items():
         if split_data is None:
             continue
-        rows = tokenize(split_data, tokenizer_or_processor, config, split, eos_token_ids=eos_token_ids)
+        rows = tokenize(
+            split_data,
+            tokenizer_or_processor,
+            config,
+            split,
+            eos_token_ids=eos_token_ids,
+            # Packing drops the mask and its collator builds its own, so a packed bake does not build one per document.
+            need_attention_mask=not config.pack_sequences,
+        )
         if config.pack_sequences:
             rows = coordinated_pack(
                 rows,

@@ -3,6 +3,7 @@ deterministic cache file and the others load it back. Set ``HF_DATASETS_CACHE`` 
 
 import contextlib
 import functools
+import hashlib
 import inspect
 import logging
 import os
@@ -227,7 +228,12 @@ def _cached_map_or_filter(
             op_kwargs = {**op_kwargs, "remove_columns": by_split}
 
     return coordinated_dataset_operation(
-        lambda **kwargs: run_operation(fn, desc=desc, **op_kwargs, **kwargs),
+        # datasets pickles the callable, and the closure it carries (a tokenizer is ~10 MB), to hash it into a
+        # fingerprint even when the cache file is ours. Halo's cache name already keys the callable, its arguments and
+        # the input, so its digest is the fingerprint, which skips that hashing on the rank and in every worker.
+        lambda **kwargs: run_operation(
+            fn, desc=desc, new_fingerprint=hashlib.md5(cache_file_name.encode()).hexdigest(), **op_kwargs, **kwargs
+        ),
         dataset=dataset,
         operation_name=operation_name,
         num_proc=num_proc,
