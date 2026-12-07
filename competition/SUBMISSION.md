@@ -41,7 +41,7 @@ CPU only, 16 map workers, no GPU.
 python scripts/benchmarks/reference/compare.py measure qwen3-4b-data-processing-cpu16 --root /tmp/ref-root
 ```
 
-Needs 16 CPUS and no GPU, about two minutes a launch including the one-time fetch of the sample and the tokenizer.
+Needs 16 CPUs and no GPU, about two minutes a launch including the one-time fetch of the sample and the tokenizer.
 `compare.py run qwen3-4b-data-processing-cpu16 --base db5cca3f2 --repeats 3` reruns both sides interleaved.
 
 ## What it builds on
